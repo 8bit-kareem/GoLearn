@@ -1,0 +1,411 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    position: relative;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #7f8c8d;
+    margin-bottom: 20px;
+}
+
+.ai-help-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.score-container {
+    background-color: #3498db;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+#ai-help-knop {
+    background-color: #9b59b6;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#ai-help-knop:hover {
+    background-color: #8e44ad;
+}
+
+#ai-help-knop:disabled {
+    background-color: #bdc3c7;
+    cursor: not-allowed;
+}
+
+.progress-container {
+    background-color: #ecf0f1;
+    height: 10px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background-color: #3498db;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.vraag-container {
+    margin-bottom: 25px;
+}
+
+.vraag-nummer {
+    color: #3498db;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.vraagtekst {
+    font-size: 18px;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+.keuzes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.keuze {
+    padding: 12px 15px;
+    background-color: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.keuze:hover {
+    background-color: #e9ecef;
+    border-color: #3498db;
+}
+
+.keuze.geselecteerd {
+    background-color: #3498db;
+    color: white;
+    border-color: #3498db;
+}
+
+.nav-knoppen {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+#vorige-knop {
+    background-color: #95a5a6;
+    color: white;
+}
+
+#vorige-knop:hover {
+    background-color: #7f8c8d;
+}
+
+#volgende-knop {
+    background-color: #2ecc71;
+    color: white;
+}
+
+#volgende-knop:hover {
+    background-color: #27ae60;
+}
+
+#indienen-knop {
+    background-color: #e74c3c;
+    color: white;
+    display: none;
+}
+
+#indienen-knop:hover {
+    background-color: #c0392b;
+}
+
+.resultaten-container {
+    display: none;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Enhanced Results Styling */
+.results-header {
+    margin-bottom: 30px;
+}
+
+.results-header h2 {
+    color: #2c3e50;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.eindscore {
+    margin: 20px 0;
+}
+
+.score-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.score-number {
+    font-size: 4rem;
+    font-weight: bold;
+    color: #2ecc71;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.score-divider {
+    font-size: 3rem;
+    color: #7f8c8d;
+}
+
+.total-questions {
+    font-size: 3rem;
+    color: #3498db;
+}
+
+.score-percentage {
+    font-size: 1.5rem;
+    color: #e67e22;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.player-rank {
+    font-size: 1.2rem;
+    color: #9b59b6;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.motivational-message {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 20px 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Enhanced Leaderboard Styling */
+.leaderboard-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    padding: 25px;
+    margin: 30px 0;
+    border: 3px solid #3498db;
+}
+
+.leaderboard-title {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 1.8rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.leaderboard-list {
+    list-style: none;
+}
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.leaderboard-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+/* Medal styling for top 3 */
+.leaderboard-item.medal-1 {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+    border-color: #f1c40f;
+    font-weight: bold;
+    animation: goldShimmer 2s ease-in-out infinite alternate;
+}
+
+.leaderboard-item.medal-2 {
+    background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+    border-color: #95a5a6;
+    font-weight: bold;
+}
+
+.leaderboard-item.medal-3 {
+    background: linear-gradient(135deg, #cd7f32 0%, #d4963a 100%);
+    border-color: #d35400;
+    font-weight: bold;
+    color: white;
+}
+
+.leaderboard-item.current-player {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    font-weight: bold;
+    border-color: #e74c3c;
+    transform: scale(1.02);
+    animation: playerPulse 2s ease-in-out infinite;
+}
+
+.leaderboard-rank {
+    font-weight: bold;
+    font-size: 1.2rem;
+    min-width: 30px;
+}
+
+.leaderboard-name {
+    flex: 1;
+    text-align: left;
+    margin-left: 15px;
+    font-size: 1.1rem;
+}
+
+.leaderboard-score {
+    font-weight: bold;
+    color: #3498db;
+    font-size: 1.1rem;
+    background: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    min-width: 60px;
+    text-align: center;
+}
+
+.leaderboard-item.medal-3 .leaderboard-score {
+    color: #d35400;
+}
+
+.leaderboard-item.current-player .leaderboard-score {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.samenvatting {
+    text-align: left;
+    margin-top: 30px;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid #3498db;
+}
+
+.samenvatting h3 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.samenvatting-item {
+    padding: 15px;
+    border-bottom: 1px solid #ecf0f1;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    background: white;
+}
+
+.samenvatting-item:last-child {
+    border-bottom: none;
+}
+
+.samenvatting-vraag {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+
+.juist {
+    color: #2ecc71;
+    font-weight: bold;
+}
+
+.onjuist {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.opnieuw-knop {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    padding: 15px 30px;
+}

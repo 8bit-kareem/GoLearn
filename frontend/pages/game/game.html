@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Work Space Invaders</title>
+    <link rel="stylesheet" href="gameStyle.css">
+
+</head>
+<body>
+<div class="game-container">
+    <div class="question-panel">
+        <div class="question" id="question">Welkom bij Social Work Space Invaders! Schiet het juiste antwoord!</div>
+    </div>
+    <canvas id="gameCanvas" width="900" height="600"></canvas>
+    <div class="score-panel">
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="level">Level: <span id="level">1</span></div>
+        <div class="lives">Levens: <span id="lives">3</span></div>
+    </div>
+    <div class="controls">
+        Gebruik ← → om te bewegen, SPATIE om te schieten
+    </div>
+    <div class="loading" id="loading">
+        <h2>Vragen laden...</h2>
+        <p>Even geduld terwijl we de examenvragen ophalen...</p>
+    </div>
+    <div class="game-over" id="gameOver">
+        <h2>Game Over!</h2>
+        <p>Je eindscore: <span id="finalScore">0</span></p>
+        <button class="restart-btn" onclick="restartGame()">Opnieuw Spelen</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<!-- Include your client.js -->
+<script src="../../client/client.js"></script>
+<script src="gameApp.js"></script>
+</body>
+</html>
