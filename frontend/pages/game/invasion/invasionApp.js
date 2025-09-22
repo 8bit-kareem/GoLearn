@@ -1,85 +1,7 @@
-// Mock client.js functions for demonstration
-window.getvragen = function(examId) {
-    return Promise.resolve([
-        {
-            id: 1,
-            vraagtekst: "Een cliënt wordt bedreigd door schulden. Wat is de beste eerste interventie?",
-            keuzes: [
-                {id: 1, text: "Direct een lening regelen"},
-                {id: 2, text: "Schuldhulpverlening en budgettering"},
-                {id: 3, text: "Zeggen dat ze meer moeten werken"},
-                {id: 4, text: "Familie om geld vragen"}
-            ],
-            threat: "Schulden"
-        },
-        {
-            id: 2,
-            vraagtekst: "Eenzaamheid treft een oudere cliënt. Welke aanpak is het meest effectief?",
-            keuzes: [
-                {id: 5, text: "Medicatie voorschrijven"},
-                {id: 6, text: "Sociale netwerk versterken en activiteiten"},
-                {id: 7, text: "Zeggen dat het normaal is op hun leeftijd"},
-                {id: 8, text: "Gewoon afwachten"}
-            ],
-            threat: "Eenzaamheid"
-        },
-        {
-            id: 3,
-            vraagtekst: "Verslaving bedreigt het leven van een jongere. Wat is cruciaal?",
-            keuzes: [
-                {id: 9, text: "Direct afkicken forceren"},
-                {id: 10, text: "Motivatiegerichte begeleiding en behandeling"},
-                {id: 11, text: "De persoon veroordelen"},
-                {id: 12, text: "Negeren tot ze om hulp vragen"}
-            ],
-            threat: "Verslaving"
-        },
-        {
-            id: 4,
-            vraagtekst: "Huiselijk geweld bedreigt de veiligheid. Wat heeft prioriteit?",
-            keuzes: [
-                {id: 13, text: "Bemiddelen tussen partners"},
-                {id: 14, text: "Veiligheid waarborgen en professionele hulp"},
-                {id: 15, text: "Zeggen dat het privé is"},
-                {id: 16, text: "Wachten op meer bewijs"}
-            ],
-            threat: "Huiselijk Geweld"
-        },
-        {
-            id: 5,
-            vraagtekst: "Werkloosheid veroorzaakt stress en depressie. Beste benadering?",
-            keuzes: [
-                {id: 17, text: "Zeggen dat ze harder moeten zoeken"},
-                {id: 18, text: "Begeleiding bij solliciteren en emotionele steun"},
-                {id: 19, text: "Accepteren dat werk schaars is"},
-                {id: 20, text: "Focussen op uitkeringen"}
-            ],
-            threat: "Werkloosheid"
-        },
-        {
-            id: 6,
-            vraagtekst: "Psychische problemen ontwrichten het dagelijks leven. Wat is essentieel?",
-            keuzes: [
-                {id: 21, text: "Zeggen dat het in hun hoofd zit"},
-                {id: 22, text: "Professionele hulp en begrip tonen"},
-                {id: 23, text: "Medicatie als enige oplossing"},
-                {id: 24, text: "Isolatie adviseren"}
-            ],
-            threat: "Psychische Problemen"
-        }
-    ]);
-};
-
-window.getAntwoorden = function(examId) {
-    return Promise.resolve([
-        {vraag_id: 1, correct_antwoord_id: 2}, // Schuldhulpverlening en budgettering
-        {vraag_id: 2, correct_antwoord_id: 6}, // Sociale netwerk versterken
-        {vraag_id: 3, correct_antwoord_id: 10}, // Motivatiegerichte begeleiding
-        {vraag_id: 4, correct_antwoord_id: 14}, // Veiligheid waarborgen
-        {vraag_id: 5, correct_antwoord_id: 18}, // Begeleiding en emotionele steun
-        {vraag_id: 6, correct_antwoord_id: 22}  // Professionele hulp en begrip
-    ]);
-};
+// Note: het verwacht dat client.js als eerste wordt gerund which provides:
+// - window.getvragen(examenId)
+// - window.getAntwoorden(examenId)
+// Deze fucntie maakt een fetch voor vraag/antwoord
 
 // Game variables
 const canvas = document.getElementById('gameCanvas');
@@ -357,6 +279,7 @@ async function loadGameData() {
     try {
         console.log('Loading questions and answers from API...');
 
+        // Get exam parameters from URL
         currentExamId = getUrlParameter('examenId');
         currentExamName = getUrlParameter('examenNaam');
 
@@ -367,33 +290,71 @@ async function loadGameData() {
                     `;
         }
 
+        // Controleer of de functies bestaan
         if (typeof window.getvragen !== 'function' || typeof window.getAntwoorden !== 'function') {
             throw new Error('API functies zijn niet beschikbaar. Controleer client.js');
         }
 
+        // Load both questions and answers with exam ID parameter
         let questionsPromise, answersPromise;
 
         if (currentExamId) {
-            questionsPromise = window.getvragen(currentExamId);
-            answersPromise = window.getAntwoorden(currentExamId);
+            questionsPromise = window.getvragen(currentExamId).catch(error => {
+                console.error('Fout bij ophalen vragen:', error);
+                throw new Error('Kon vragen niet ophalen: ' + error.message);
+            });
+
+            answersPromise = window.getAntwoorden(currentExamId).catch(error => {
+                console.error('Fout bij ophalen antwoorden:', error);
+                throw new Error('Kon antwoorden niet ophalen: ' + error.message);
+            });
         } else {
-            questionsPromise = window.getvragen();
-            answersPromise = window.getAntwoorden();
+            // Fallback to default if no exam ID
+            questionsPromise = window.getvragen().catch(error => {
+                console.error('Fout bij ophalen vragen:', error);
+                throw new Error('Kon vragen niet ophalen: ' + error.message);
+            });
+
+            answersPromise = window.getAntwoorden().catch(error => {
+                console.error('Fout bij ophalen antwoorden:', error);
+                throw new Error('Kon antwoorden niet ophalen: ' + error.message);
+            });
         }
 
         const [questions, answers] = await Promise.all([questionsPromise, answersPromise]);
 
-        if (!Array.isArray(questions) || !Array.isArray(answers)) {
-            throw new Error('Ongeldige data ontvangen van API');
+        // Controleer of de resultaten geldig zijn
+        if (!Array.isArray(questions)) {
+            throw new Error('Vragen zijn geen array: ' + typeof questions);
+        }
+
+        if (!Array.isArray(answers)) {
+            throw new Error('Antwoorden zijn geen array: ' + typeof answers);
         }
 
         apiQuestions = questions;
         apiAnswers = answers;
 
+        console.log('Loaded questions:', apiQuestions.length);
+        console.log('Loaded questions data:', apiQuestions);
+        console.log('Loaded answers:', apiAnswers.length);
+        console.log('Loaded answers data:', apiAnswers);
+
+        // Process the data into game format
         processedQuestions = processApiData(apiQuestions, apiAnswers);
+
+        console.log('Processed questions:', processedQuestions.length);
 
         if (processedQuestions.length === 0) {
             throw new Error('Geen bruikbare vragen gevonden voor dit examen');
+        }
+
+        // Update question info if available
+        if (currentExamName) {
+            threatInfoEl.innerHTML = `
+                <h4>Missie: <span id="threatName">${decodeURIComponent(currentExamName)}</span></h4>
+                <p id="threatDescription">Verdedig de stad tegen sociale bedreigingen!</p>
+            `;
         }
 
         loadingEl.style.display = 'none';
@@ -409,48 +370,89 @@ async function loadGameData() {
 function processApiData(questions, answers) {
     const processed = [];
 
+    // Controleer of answers een array is
+    if (!Array.isArray(answers)) {
+        console.error('Answers is not an array:', answers);
+        return processed;
+    }
+
+    console.log('Processing data:');
+    console.log('Questions structure:', questions.length > 0 ? Object.keys(questions[0]) : 'No questions');
+    console.log('Answers structure:', answers.length > 0 ? Object.keys(answers[0]) : 'No answers');
+
     for (const question of questions) {
         try {
+            console.log(`Processing question ${question.id}:`, question);
+
+            // Skip questions that are not multiple choice (like ordering questions)
             if (!question.keuzes || !Array.isArray(question.keuzes) || question.keuzes.length < 2) {
+                console.log(`Skipping question ${question.id} - not suitable for game (${question.keuzes ? question.keuzes.length : 0} choices)`);
                 continue;
             }
 
+            // Get the question ID
             const questionId = question.id;
+
+            // Find the correct answer from the answers array
             const correctAnswerData = answers.find(a => a.vraag_id === questionId);
 
             if (!correctAnswerData) {
+                console.warn(`No correct answer data found for question ${questionId}`);
                 continue;
             }
 
+            console.log(`Found correct answer data:`, correctAnswerData);
+
+            // Get all answer choices from the question's keuzes array
             const answerChoices = question.keuzes.map(keuze => ({
                 id: keuze.id,
                 text: keuze.text || keuze.label || 'Geen tekst'
             }));
 
+            console.log(`Answer choices for question ${questionId}:`, answerChoices);
+
+            // Find which choice is the correct one by matching the correct_antwoord_id
             const correctIndex = answerChoices.findIndex(choice =>
                 choice.id === correctAnswerData.correct_antwoord_id
             );
 
             if (correctIndex === -1) {
+                console.warn(`Could not find correct answer choice for question ${questionId}. Looking for ID: ${correctAnswerData.correct_antwoord_id}`);
+                console.log('Available choice IDs:', answerChoices.map(c => c.id));
                 continue;
             }
 
+            // Get question text
             const questionText = question.vraagtekst || question.text || 'Geen vraagtekst';
+
+            // Extract threat type from question or use a generic threat
             const threatType = question.threat || extractThreatFromQuestion(questionText);
 
+            // Convert to game format
             const processedQuestion = {
                 id: questionId,
                 question: questionText,
                 answers: answerChoices.map(choice => choice.text),
                 correct: correctIndex,
-                threat: threatType
+                threat: threatType,
+                originalQuestion: question,
+                correctAnswerData: correctAnswerData
             };
 
             processed.push(processedQuestion);
+            console.log(`Successfully processed question ${questionId}:`, processedQuestion);
 
         } catch (error) {
             console.error(`Error processing question ${question.id || 'unknown'}:`, error);
         }
+    }
+
+    console.log(`Final result: Processed ${processed.length} out of ${questions.length} questions`);
+
+    if (processed.length === 0 && questions.length > 0) {
+        console.error('No questions were processed successfully. Data structure mismatch detected.');
+        console.log('First question sample:', questions[0]);
+        console.log('First answer sample:', answers.length > 0 ? answers[0] : 'No answers');
     }
 
     return processed;
@@ -487,7 +489,8 @@ function showError(message) {
 }
 
 function goBackToExams() {
-    window.location.href = '../chooseExam/chooseExam.html';
+    // Navigate back to exam selection
+    window.location.href = '../../chooseExam/chooseExam.html';
 }
 
 // Initialize game

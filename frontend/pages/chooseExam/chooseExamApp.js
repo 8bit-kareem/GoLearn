@@ -60,6 +60,8 @@ function createExamCard(examen) {
 
     // Maak game URL met parameters
     const gameUrl = `../game/game.html?examenId=${examen.id}&examenNaam=${encodeURIComponent(examen.name)}`;
+    // game url -> invasion voor tests
+    //const gameUrl = `../game/invasion/invasion.html?examenId=${examen.id}&examenNaam=${encodeURIComponent(examen.name)}`;
 
     card.innerHTML = `
         <div class="exam-header">
