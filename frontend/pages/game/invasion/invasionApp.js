@@ -109,6 +109,7 @@ let apiAnswers = [];
 let processedQuestions = [];
 let currentExamId = null;
 let currentExamName = null;
+let spawnTimeoutId = null; // Add this to track the spawning timeout
 
 let gameState = {
     score: 0,
@@ -507,7 +508,7 @@ function initGame() {
     createCity();
 
     // Start spawning threats
-    spawnThreat();
+    scheduleNextThreat();
 
     // Start game loop
     gameLoop();
@@ -539,8 +540,22 @@ function shuffleArray(array) {
     }
 }
 
+// FIXED: Separated spawning logic from the main spawnThreat function
+function scheduleNextThreat() {
+    if (!gameState.gameRunning) return;
+
+    const spawnDelay = Math.max(3000 - (gameState.level * 200), 1500);
+
+    spawnTimeoutId = setTimeout(() => {
+        if (gameState.gameRunning) {
+            spawnThreat();
+            scheduleNextThreat(); // Schedule the next one
+        }
+    }, spawnDelay);
+}
+
 function spawnThreat() {
-    if (!gameState.gameRunning || gameState.paused) return;
+    if (!gameState.gameRunning) return;
 
     const question = processedQuestions[Math.floor(Math.random() * processedQuestions.length)];
     const threat = new Threat(
@@ -552,14 +567,6 @@ function spawnThreat() {
 
     threat.question = question;
     gameState.threats.push(threat);
-
-    // Schedule next threat spawn
-    const spawnDelay = Math.max(3000 - (gameState.level * 200), 1500);
-    setTimeout(() => {
-        if (gameState.gameRunning && !gameState.paused) {
-            spawnThreat();
-        }
-    }, spawnDelay);
 }
 
 function handleCanvasClick(event) {
@@ -733,6 +740,13 @@ function showFeedback(message, isCorrect) {
 
 function endGame() {
     gameState.gameRunning = false;
+
+    // Clear any pending spawns
+    if (spawnTimeoutId) {
+        clearTimeout(spawnTimeoutId);
+        spawnTimeoutId = null;
+    }
+
     finalScoreEl.textContent = gameState.score;
     threatsDestroyedEl.textContent = gameState.threatsDestroyed;
     finalCityHealthEl.textContent = Math.max(0, Math.round(gameState.cityHealth));
@@ -917,6 +931,12 @@ function updateMousePosition(event) {
 }
 
 function restartGame() {
+    // Clear any pending spawns
+    if (spawnTimeoutId) {
+        clearTimeout(spawnTimeoutId);
+        spawnTimeoutId = null;
+    }
+
     gameState = {
         score: 0,
         lives: 3,
